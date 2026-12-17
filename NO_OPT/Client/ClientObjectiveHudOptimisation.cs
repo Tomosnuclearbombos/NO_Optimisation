@@ -2,6 +2,7 @@ using System.Runtime.CompilerServices;
 using BepInEx.Configuration;
 using HarmonyLib;
 using NO_OPT.Modules;
+using NuclearOption.PhysicalHUD;
 using UnityEngine;
 
 namespace NO_OPT.Client;
@@ -182,6 +183,11 @@ internal sealed class ClientObjectiveHudOptimisation : OptimisationModule
         // ReSharper disable once InconsistentNaming
         private static bool ObjectiveOverlayManagerUpdatePrefix(ObjectiveOverlayManager __instance)
         {
+            // 0.35: with the 3D HUD on, the game hides these overlays itself
+            var hudMode = SceneSingleton<HUDModeManager>.i;
+            if (hudMode == null || hudMode.IsPhysical3D)
+                return true;
+            
             TrackHudManager(__instance);
             if (!_showHudObjectives)
             {
@@ -195,7 +201,7 @@ internal sealed class ClientObjectiveHudOptimisation : OptimisationModule
                 _nextHudDataUpdate = 0f;
             }
             
-            if (!ClientHudOptimisation.IsActive || _hudObjectiveDataInterval <= 0f)
+            if (!ClientHudOptimisation.MarkersActive || _hudObjectiveDataInterval <= 0f)
                 return true;
             
             if (__instance.aircraft == null || __instance.aircraft.NetworkHQ == null || MissionManager.Runner == null)

@@ -9,7 +9,8 @@ using Random = UnityEngine.Random;
 
 namespace NO_OPT.Client;
 
-[OptimisationModule(ModuleScope.Client, "--- Client ---", "2. HUD Marker Optimisation")]
+[OptimisationModule(ModuleScope.Client, "--- Client ---", "2. HUD Marker Optimisation", true,
+    "Only does something with the flat HUD. The 3D HUD the game uses since 0.35 has its own fast markers.")]
 internal sealed class ClientHudOptimisation : OptimisationModule
 {
     private static ConfigEntry<float> _reducedUps = null!;
@@ -18,7 +19,7 @@ internal sealed class ClientHudOptimisation : OptimisationModule
     private static ConfigEntry<float> _cullDistance = null!;
     private static ConfigEntry<float> _neutralCullDistance = null!;
     
-    internal static bool IsActive { get; private set; }
+    internal static bool MarkersActive { get; private set; }
     
     protected override void Configure()
     {
@@ -45,12 +46,12 @@ internal sealed class ClientHudOptimisation : OptimisationModule
     
     protected override void OnEnable()
     {
-        IsActive = true;
+        MarkersActive = true;
     }
     
     protected override void OnDisable()
     {
-        IsActive = false;
+        MarkersActive = false;
         CombatHudPatches.RestoreAll();
     }
     
@@ -105,6 +106,10 @@ internal sealed class ClientHudOptimisation : OptimisationModule
         // ReSharper disable once InconsistentNaming
         private static bool CombatHUDUpdateMarkersPrefix(CombatHUD __instance)
         {
+            // 0.35: with the 3D HUD on, the game draws its own markers and this list stays hidden
+            if (!__instance.drawUnitMarkers)
+                return true;
+            
             var aircraft = __instance.aircraft;
             var cameraState = SceneSingleton<CameraStateManager>.i;
             if (aircraft == null || cameraState == null || cameraState.mainCamera == null)

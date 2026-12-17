@@ -11,7 +11,6 @@ internal abstract class OptimisationModule
 {
     private readonly List<Harmony> _patchHarmonies = [];
     private readonly List<Action> _unsubscribe = [];
-    private bool _active;
     private ConfigEntry<bool>? _enabled;
     private bool _managerEnabled = true;
     private bool _started;
@@ -20,6 +19,9 @@ internal abstract class OptimisationModule
     protected ConfigFile Config => Host.Config;
     
     internal OptimisationModuleAttribute Metadata { get; private set; } = null!;
+    internal bool IsActive { get; private set; }
+    internal int PatchedMethods { get; private set; }
+    internal int FailedGroups { get; private set; }
     
     internal void ConfigureCore(Plugin host, OptimisationModuleAttribute metadata)
     {
@@ -97,7 +99,7 @@ internal abstract class OptimisationModule
     
     private void SetEnabled(bool enable)
     {
-        if (enable == _active)
+        if (enable == IsActive)
             return;
         
         if (enable)
@@ -106,7 +108,7 @@ internal abstract class OptimisationModule
             {
                 OnEnable();
                 ApplyPatches();
-                _active = true;
+                IsActive = true;
                 Plugin.Log($"Enabled {GetType().Name}.");
             }
             catch (Exception ex)
@@ -137,7 +139,7 @@ internal abstract class OptimisationModule
             Plugin.LogError($"Failed disabling {GetType().Name}:\n{ex}");
         }
         
-        _active = false;
+        IsActive = false;
         Plugin.Log($"Disabled {GetType().Name}.");
     }
     
@@ -150,11 +152,13 @@ internal abstract class OptimisationModule
             {
                 var patched = harmony.CreateClassProcessor(patchType).Patch();
                 _patchHarmonies.Add(harmony);
+                PatchedMethods += patched?.Count ?? 0;
                 Plugin.Log($"{GetType().Name}/{patchType.Name}: {patched?.Count ?? 0} patched method(s).");
             }
             catch (Exception ex)
             {
                 harmony.UnpatchSelf();
+                FailedGroups++;
                 Plugin.LogError($"Failed applying {GetType().Name}/{patchType.Name}; " +
                                 $"continuing with remaining groups.\n{ex}");
             }
@@ -166,6 +170,8 @@ internal abstract class OptimisationModule
         for (var i = _patchHarmonies.Count - 1; i >= 0; i--)
             _patchHarmonies[i].UnpatchSelf();
         _patchHarmonies.Clear();
+        PatchedMethods = 0;
+        FailedGroups = 0;
     }
     
     private static IEnumerable<Type> FindPatchTypes(Type root)

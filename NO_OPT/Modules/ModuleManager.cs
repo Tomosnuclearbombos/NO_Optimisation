@@ -62,6 +62,11 @@ internal sealed class ModuleManager : IDisposable
         
         foreach (var module in _modules)
             module.StartCore();
+        
+        var failed = _modules.Sum(module => module.FailedGroups);
+        Plugin.LogInfo($"{_modules.Count(module => module.IsActive)} of {_modules.Count} parts on, " +
+                       $"{_modules.Sum(module => module.PatchedMethods)} game methods hooked" +
+                       (failed > 0 ? $", {failed} group(s) FAILED (see the errors above)" : ""));
     }
     
     internal void SetClientMasterEnabled(bool enabled)

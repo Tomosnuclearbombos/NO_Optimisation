@@ -31,7 +31,8 @@ internal sealed partial class HeadlessServerOptimisations
         private static void DisableExistingAudioSources()
         {
             AudioListener.pause = true;
-            foreach (var source in Object.FindObjectsOfType<AudioSource>(true))
+            foreach (var source in Object.FindObjectsByType<AudioSource>(FindObjectsInactive.Include,
+                         FindObjectsSortMode.None))
             {
                 source.playOnAwake = false;
                 source.enabled = false;

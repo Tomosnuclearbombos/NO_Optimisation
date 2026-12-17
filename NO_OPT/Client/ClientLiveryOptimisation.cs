@@ -13,8 +13,6 @@ using HarmonyLib;
 using JetBrains.Annotations;
 using NO_OPT.Modules;
 using UnityEngine;
-using UnityEngine.AddressableAssets;
-using UnityEngine.ResourceManagement.AsyncOperations;
 
 namespace NO_OPT.Client;
 
@@ -25,6 +23,7 @@ internal sealed class ClientLiveryOptimisation : OptimisationModule
 {
     private static readonly ConcurrentDictionary<ulong, PreflightResult> Cache = new();
     private static readonly ConcurrentDictionary<ulong, Lazy<Task<PreflightResult>>> InFlight = new();
+    private static bool _checked;
     
     protected override void OnDisable()
     {
@@ -32,116 +31,74 @@ internal sealed class ClientLiveryOptimisation : OptimisationModule
         InFlight.Clear();
     }
     
-    private static async UniTask LoadWorkshopPreflighted(LiveryBehaviour behaviour, LiveryKey key, LiveryKey? fallback,
-        CancellationToken cancel)
+    // Looks at the livery file off the main thread, then hands back to the game's own loader. Only a livery that is
+    // known to be RGB24 is stopped; one that can't be read is loaded the way the game always has.
+    private static async UniTask CheckThenLoad(LiveryBehaviour behaviour, LiveryKey key, LiveryKey? fallback,
+        string folder, CancellationToken cancel)
     {
         if (cancel == CancellationToken.None)
             cancel = behaviour.destroyCancellationToken;
         
-        var aircraft = behaviour.aircraft;
         behaviour.key = key;
         behaviour.hasLoaded = true;
-        var success = false;
-        AsyncOperationHandle<LiveryData> loadedHandle = default;
+        behaviour.IsLoading = true;
+        var blocked = false;
         try
         {
-            behaviour.IsLoading = true;
-            if (!key.CanLoad(aircraft, out var folder) || string.IsNullOrWhiteSpace(folder) ||
-                !Directory.Exists(folder))
-            {
-                Plugin.Log($"Workshop livery source unavailable for {key} in folder \"{folder ?? "(null)"}\"");
-            }
-            else
-            {
-                Plugin.Log($"Workshop livery source {key} from folder \"{folder}\" resolved!");
-                PreflightResult preflight;
-                if (Cache.TryGetValue(key.Id, out var cached))
-                {
-                    preflight = cached;
-                    Plugin.Log($"Preflight cache hit for {key}, with result: {preflight.Decision}");
-                }
-                else
-                {
-                    Plugin.Log($"Starting preflight on {key}...");
-                    preflight = await GetOrStartPreflight(key.Id, folder);
-                    await UniTask.SwitchToMainThread();
-                    Plugin.Log($"Preflight for {key} finished with result: {preflight.Decision}");
-                }
-                
-                if (cancel.IsCancellationRequested)
-                {
-                    Plugin.Log($"Workshop load cancelled after preflight for {key}");
-                    return;
-                }
-                
-                if (preflight.Decision == PreflightDecision.Safe)
-                {
-                    Plugin.Log($"Workshop entry {key} approved to load, entering vanilla LoadImpl");
-                    loadedHandle = await key.LoadImpl(aircraft, folder);
-                    success = loadedHandle.IsValid();
-                    Plugin.Log($"Workshop LoadImpl finished for {key} successfully: {success}");
-                    if (cancel.IsCancellationRequested)
-                    {
-                        ReleaseHandle(ref loadedHandle);
-                        return;
-                    }
-                    
-                    if (success)
-                    {
-                        behaviour.SetLivery(loadedHandle.Result);
-                        var previousHandle = behaviour.handle;
-                        behaviour.handle = loadedHandle;
-                        loadedHandle = default;
-                        ReleaseHandle(ref previousHandle);
-                        Plugin.Log($"Workshop livery {key} applied");
-                    }
-                }
-                else
-                {
-                    switch (preflight.Decision)
-                    {
-                        case PreflightDecision.Rgb24:
-                            Plugin.Log($"Workshop livery load for {key} blocked, it's in RGB24 format " +
-                                       $"(Texture \"{preflight.TextureName}\", {preflight.Width}x{preflight.Height})");
-                            break;
-                        
-                        default:
-                            Plugin.LogWarning($"Workshop livery load for {key} blocked, it's in unknown format: " +
-                                              $"\"{preflight.Reason}\"");
-                            break;
-                    }
-                }
-            }
+            var preflight = await GetOrStartPreflight(key.Id, folder);
+            await UniTask.SwitchToMainThread();
+            blocked = LogDecision(key, preflight);
         }
         catch (Exception ex)
         {
-            Plugin.LogWarning($"Exception loading Workshop livery {key}:\n{ex}");
+            await UniTask.SwitchToMainThread();
+            Plugin.LogWarning($"Workshop livery {key} could not be checked, loading it anyway:\n{ex}");
+        }
+        
+        if (behaviour == null)
+            return;
+        
+        behaviour.IsLoading = false;
+        if (cancel.IsCancellationRequested)
+            return;
+        
+        await LoadWithGame(behaviour, key, fallback, blocked, cancel);
+    }
+    
+    private static UniTask LoadWithGame(LiveryBehaviour behaviour, LiveryKey key, LiveryKey? fallback, bool blocked,
+        CancellationToken cancel)
+    {
+        if (blocked && !fallback.HasValue)
+            return UniTask.CompletedTask;
+        
+        // The game's Load runs up to its first await before returning, so the flag only covers this one call
+        _checked = true;
+        try
+        {
+            return blocked ? behaviour.Load(fallback!.Value, null, cancel) : behaviour.Load(key, fallback, cancel);
         }
         finally
         {
-            ReleaseHandle(ref loadedHandle);
-            behaviour.IsLoading = false;
-        }
-        
-        if (!success)
-        {
-            var locality = aircraft != null && aircraft.HasAuthority ? "local" : "remote";
-            Plugin.Log($"Workshop livery {key} load failed/stopped for {locality} player");
-            if (fallback.HasValue)
-            {
-                Plugin.Log($"Loading fallback for {key} => {fallback.Value}");
-                await behaviour.Load(fallback.Value, null, cancel);
-            }
+            _checked = false;
         }
     }
     
-    private static void ReleaseHandle(ref AsyncOperationHandle<LiveryData> handle)
+    private static bool LogDecision(LiveryKey key, PreflightResult preflight)
     {
-        if (!handle.IsValid())
-            return;
-        
-        Addressables.Release(handle);
-        handle = default;
+        switch (preflight.Decision)
+        {
+            case PreflightDecision.Rgb24:
+                Plugin.Log($"Workshop livery load for {key} blocked, it's in RGB24 format " +
+                           $"(Texture \"{preflight.TextureName}\", {preflight.Width}x{preflight.Height})");
+                return true;
+            
+            case PreflightDecision.Failed:
+                Plugin.Log($"Workshop livery {key} could not be checked, loading it anyway: \"{preflight.Reason}\"");
+                return false;
+            
+            default:
+                return false;
+        }
     }
     
     private static async UniTask<PreflightResult> GetOrStartPreflight(ulong workshopId, string folder)
@@ -157,6 +114,7 @@ internal sealed class ClientLiveryOptimisation : OptimisationModule
         try
         {
             var result = await lazy.Value;
+            // Not remembered when it failed: Steam may still be writing the file
             if (result.Decision != PreflightDecision.Failed)
                 Cache[workshopId] = result;
             return result;
@@ -368,16 +326,22 @@ internal sealed class ClientLiveryOptimisation : OptimisationModule
             // ReSharper disable once InconsistentNaming
             CancellationToken cancel, ref UniTask __result)
         {
+            if (_checked)
+                return true;
+            
 #pragma warning disable Harmony003
             if (key.Type != LiveryKey.KeyType.Workshop)
-#pragma warning restore Harmony003
-            {
-                Plugin.Log($"Passing through non-workshop livery {key}");
                 return true;
-            }
             
-            Plugin.Log($"Intercepting workshop livery {key} load");
-            __result = LoadWorkshopPreflighted(__instance, key, fallback, cancel);
+            if (Cache.TryGetValue(key.Id, out var known) && known.Decision == PreflightDecision.Safe)
+                return true;
+            
+            if (!key.CanLoad(__instance.aircraft, out var folder) || string.IsNullOrWhiteSpace(folder) ||
+                !Directory.Exists(folder))
+                return true;
+#pragma warning restore Harmony003
+            
+            __result = CheckThenLoad(__instance, key, fallback, folder, cancel);
             return false;
         }
     }

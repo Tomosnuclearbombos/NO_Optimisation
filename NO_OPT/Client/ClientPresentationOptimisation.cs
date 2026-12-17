@@ -1,14 +1,11 @@
-using System;
-using System.Collections.Generic;
-using System.Reflection;
 using HarmonyLib;
-using JetBrains.Annotations;
 using NO_OPT.Modules;
-using UnityEngine;
 
 namespace NO_OPT.Client;
 
-[OptimisationModule(ModuleScope.Client, "--- Client ---", "1. Distant Unit Rendering Optimisation")]
+[OptimisationModule(ModuleScope.Client, "--- Client ---", "1. Distant Unit Rendering Optimisation", true,
+    "Stops drawing and animating planes, vehicles and ships past the Strategic Fidelity Distance. The unit you " +
+    "follow and your targets are always drawn.")]
 internal sealed class ClientPresentationOptimisation : OptimisationModule
 {
     protected override void OnDisable()
@@ -51,28 +48,5 @@ internal sealed class ClientPresentationOptimisation : OptimisationModule
             if (unit != null)
                 ClientPresentationManager.Wake(unit);
         }
-    }
-    
-    [HarmonyPatch]
-    private static class AudioSourcePatches
-    {
-        [HarmonyTargetMethods]
-        [UsedImplicitly]
-        private static IEnumerable<MethodBase> TargetMethods()
-        {
-            yield return AccessTools.Method(typeof(AudioSource), nameof(AudioSource.Play), Type.EmptyTypes);
-            yield return AccessTools.Method(typeof(AudioSource), nameof(AudioSource.Play), [typeof(ulong)]);
-            yield return AccessTools.Method(typeof(AudioSource), nameof(AudioSource.PlayDelayed), [typeof(float)]);
-            yield return AccessTools.Method(typeof(AudioSource), nameof(AudioSource.PlayScheduled), [typeof(double)]);
-            yield return AccessTools.Method(typeof(AudioSource), nameof(AudioSource.PlayOneShot), [typeof(AudioClip)]);
-            yield return AccessTools.Method(typeof(AudioSource), nameof(AudioSource.PlayOneShot),
-                [typeof(AudioClip), typeof(float)]);
-        }
-        
-        [HarmonyPrefix]
-        [HarmonyPriority(Priority.First)]
-        // ReSharper disable once InconsistentNaming
-        private static bool AudioPlaybackPrefix(AudioSource __instance) =>
-            !ClientPresentationManager.ShouldBlockAudioPlayback(__instance);
     }
 }

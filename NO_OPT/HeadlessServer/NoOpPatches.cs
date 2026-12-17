@@ -40,7 +40,6 @@ internal sealed partial class HeadlessServerOptimisations
             AddTarget(targets, typeof(Turbojet), nameof(Turbojet.Animate));
             AddTarget(targets, typeof(JetNozzle.Afterburner), nameof(JetNozzle.Afterburner.Audio),
                 typeof(float), typeof(float));
-            AddTarget(targets, typeof(JetNozzle.Afterburner), nameof(JetNozzle.Afterburner.EnableAudio));
             AddTarget(targets, typeof(JetNozzle.JetParticleParameters),
                 nameof(JetNozzle.JetParticleParameters.UpdateParticles),
                 typeof(float), typeof(float), typeof(float));
@@ -56,8 +55,6 @@ internal sealed partial class HeadlessServerOptimisations
             
             AddTarget(targets, typeof(AudioSource), nameof(AudioSource.PlayClipAtPoint),
                 typeof(AudioClip), typeof(Vector3), typeof(float));
-            
-            AddTarget(targets, typeof(Laser), nameof(Laser.LaserSound));
             
             AddTarget(targets, typeof(Gun), nameof(Gun.ShotSound));
             AddTarget(targets, typeof(Gun), nameof(Gun.LoopSounds));
@@ -80,7 +77,6 @@ internal sealed partial class HeadlessServerOptimisations
             AddTarget(targets, typeof(SpecialSmokeEjector), nameof(SpecialSmokeEjector.Update));
             AddTarget(targets, typeof(TrailEmitter), nameof(TrailEmitter.StartTrail));
             AddTarget(targets, typeof(SetGlobalParticles), nameof(SetGlobalParticles.Start));
-            AddTarget(targets, typeof(AeroPart), nameof(AeroPart.OnCollisionStay), typeof(Collision));
             AddTarget(targets, typeof(Ship), nameof(Ship.UpdateParticles));
             AddTarget(targets, typeof(EjectionSeat), nameof(EjectionSeat.FireEffects));
             AddTarget(targets, typeof(IRFlare), nameof(IRFlare.Emit), typeof(float), typeof(Vector3));

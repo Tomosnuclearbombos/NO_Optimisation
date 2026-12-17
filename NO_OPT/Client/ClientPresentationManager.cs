@@ -3,12 +3,12 @@ using UnityEngine;
 
 namespace NO_OPT.Client;
 
+// Sounds are left alone: since 0.35 the game switches distant engine, propeller and vehicle sounds off itself
 internal static class ClientPresentationManager
 {
     private const float TargetSweepInterval = 0.5f;
     private const int MaxChecksPerFrame = 128;
     private static readonly ConditionalWeakTable<Unit, PresentationState> States = new();
-    private static readonly ConditionalWeakTable<AudioSource, Unit> AudioOwners = new();
     private static int _nextUnitIndex;
     
     private static PresentationState CreateState(Unit _) => new();
@@ -97,27 +97,9 @@ internal static class ClientPresentationManager
         _nextUnitIndex = 0;
     }
     
-    internal static bool ShouldBlockAudioPlayback(AudioSource source)
-    {
-        if (source == null || !AudioOwners.TryGetValue(source, out var unit) || unit == null)
-            return false;
-        
-        return States.TryGetValue(unit, out var state) && state.Sleeping;
-    }
-    
-    private static void RegisterAudioSource(AudioSource source, Unit unit)
-    {
-        if (source == null || unit == null)
-            return;
-        
-        AudioOwners.Remove(source);
-        AudioOwners.Add(source, unit);
-    }
-    
     private sealed class PresentationState
     {
         internal bool Sleeping;
-        private AudioState[] _audioSources = [];
         private ForceFieldState[] _forceFields = [];
         private LightState[] _lights = [];
         private ParticleState[] _particles = [];
@@ -149,17 +131,6 @@ internal static class ClientPresentationManager
                 var system = _particles[i].Component;
                 if (system != null && system.isPlaying)
                     system.Pause(true);
-            }
-            
-            for (var i = 0; i < _audioSources.Length; i++)
-            {
-                var source = _audioSources[i].Component;
-                if (source == null)
-                    continue;
-                
-                if (source.isPlaying)
-                    source.Pause();
-                source.enabled = false;
             }
             
             for (var i = 0; i < _lights.Length; i++)
@@ -199,28 +170,6 @@ internal static class ClientPresentationManager
                     state.Component.Play(true);
             }
             
-            foreach (var state in _audioSources)
-            {
-                var source = state.Component;
-                if (source == null)
-                    continue;
-                
-                source.enabled = state.Enabled;
-                if (!state.Enabled)
-                    continue;
-                
-                if (state.WakeMode == AudioWakeMode.LetControllerRestart)
-                {
-                    // Stop paused playbacks to prevent a no longer active sound from playing when unit is woken up
-                    // E.g. laser buzzing sounds whenever coming back in range of a laser
-                    source.Stop();
-                    continue;
-                }
-                
-                if (state.WasPlaying)
-                    source.UnPause();
-            }
-            
             foreach (var state in _lights)
                 if (state.Component != null)
                     state.Component.enabled = state.Enabled;
@@ -257,22 +206,6 @@ internal static class ClientPresentationManager
                 _particles[i] = new ParticleState(particle, particle != null && particle.isPlaying);
             }
             
-            var audioSources = unit.GetComponentsInChildren<AudioSource>(true);
-            _audioSources = new AudioState[audioSources.Length];
-            for (var i = 0; i < audioSources.Length; i++)
-            {
-                var source = audioSources[i];
-                if (source == null)
-                    continue;
-                
-                RegisterAudioSource(source, unit);
-                var wakeMode = source.GetComponent<Laser>() != null
-                    ? AudioWakeMode.LetControllerRestart
-                    : AudioWakeMode.ResumeCapturedPlayback;
-                _audioSources[i] = new AudioState(source, source != null && source.enabled,
-                    source != null && source.isPlaying, wakeMode);
-            }
-            
             var lights = unit.GetComponentsInChildren<Light>(true);
             _lights = new LightState[lights.Length];
             for (var i = 0; i < lights.Length; i++)
@@ -295,7 +228,6 @@ internal static class ClientPresentationManager
             _renderers = [];
             _trails = [];
             _particles = [];
-            _audioSources = [];
             _lights = [];
             _forceFields = [];
         }
@@ -334,28 +266,6 @@ internal static class ClientPresentationManager
         {
             Component = component;
             WasPlaying = wasPlaying;
-        }
-    }
-    
-    private enum AudioWakeMode : byte
-    {
-        ResumeCapturedPlayback,
-        LetControllerRestart
-    }
-    
-    private readonly struct AudioState
-    {
-        internal readonly AudioSource Component;
-        internal readonly bool Enabled;
-        internal readonly bool WasPlaying;
-        internal readonly AudioWakeMode WakeMode;
-        
-        internal AudioState(AudioSource component, bool enabled, bool wasPlaying, AudioWakeMode wakeMode)
-        {
-            Component = component;
-            Enabled = enabled;
-            WasPlaying = wasPlaying;
-            WakeMode = wakeMode;
         }
     }
     

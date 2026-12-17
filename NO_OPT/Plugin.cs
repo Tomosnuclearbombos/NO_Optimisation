@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using BepInEx;
 using BepInEx.Configuration;
 using BepInEx.Logging;
@@ -8,6 +8,8 @@ using NO_OPT.Modules;
 
 namespace NO_OPT;
 
+// A fork of Appulcake's NO Optimisation: the two patch the same game methods, so only one can run
+[BepInIncompatibility("Apul.NO_Optimisation")]
 [BepInPlugin(MyPluginInfo.PLUGIN_GUID, MyPluginInfo.PLUGIN_NAME, MyPluginInfo.PLUGIN_VERSION)]
 public class Plugin : BaseUnityPlugin
 {
@@ -21,7 +23,7 @@ public class Plugin : BaseUnityPlugin
     {
         LogSource = Logger;
         DebugLogs = Config.Bind("--- Debug ---", "Debug Logs", false);
-        Logger.LogInfo($"Plugin {MyPluginInfo.PLUGIN_GUID} is loaded!");
+        Logger.LogInfo($"{MyPluginInfo.PLUGIN_NAME} {MyPluginInfo.PLUGIN_VERSION} is loaded!");
     }
     
     private void Start()
@@ -61,6 +63,12 @@ public class Plugin : BaseUnityPlugin
     {
         if (DebugLogs.Value)
             LogSource.LogInfo(message);
+    }
+    
+    // Always written, whatever Debug Logs says
+    internal static void LogInfo(string message)
+    {
+        LogSource.LogInfo(message);
     }
     
     internal static void LogDebug(string message)
