@@ -11,7 +11,7 @@
         <BepInExPluginName>PTA Optimisation and Fixes Pack</BepInExPluginName>
         <Description>A fork of Appulcake's NO Optimisation for Nuclear Option 0.35, with SoundLimit built in.</Description>
         <!-- Test number only: the release number is not set yet -->
-        <Version>0.0.1</Version>
+        <Version>1.0.0</Version>
         <Authors>Appulcake, TomosBombos</Authors>
         <RootNamespace>NO_OPT</RootNamespace>
         <RepositoryType>git</RepositoryType>
