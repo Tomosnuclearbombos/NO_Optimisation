@@ -2,13 +2,13 @@
 
     <PropertyGroup>
         <!-- The game's Managed folder plus BepInEx.dll and 0Harmony.dll. Pass your own with -p:Game_Path=... -->
-        <Game_Path>$(MSBuildThisFileDirectory)../../libs-0.35-27462488</Game_Path>
+        <Game_Path>$(MSBuildThisFileDirectory)../libs</Game_Path>
 
         <TargetFramework>net48</TargetFramework>
         <AssemblyName>PTA_Optimisation</AssemblyName>
-        <Product>PTA Optimisation</Product>
+        <Product>PTA Optimisation and Fixes Pack</Product>
         <BepInExPluginGuid>tomo.optimisation</BepInExPluginGuid>
-        <BepInExPluginName>PTA Optimisation</BepInExPluginName>
+        <BepInExPluginName>PTA Optimisation and Fixes Pack</BepInExPluginName>
         <Description>A fork of Appulcake's NO Optimisation for Nuclear Option 0.35, with SoundLimit built in.</Description>
         <!-- Test number only: the release number is not set yet -->
         <Version>0.0.1</Version>
