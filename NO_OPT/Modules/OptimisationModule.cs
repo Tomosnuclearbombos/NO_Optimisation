@@ -29,7 +29,7 @@ internal abstract class OptimisationModule
         Metadata = metadata;
         if (metadata.Toggleable)
         {
-            _enabled = Config.Bind(metadata.Section, metadata.EnableKey, metadata.DefaultEnabled, metadata.Description);
+            _enabled = Ui.Bind(Config, metadata.Section, metadata.EnableKey, metadata.DefaultEnabled, metadata.Description);
             if (metadata.LiveToggle)
                 Watch(_enabled, () =>
                 {
@@ -88,7 +88,7 @@ internal abstract class OptimisationModule
     }
     
     protected ConfigEntry<T> Bind<T>(string section, string key, T defaultValue, string description = "") =>
-        Config.Bind(section, key, defaultValue, description);
+        Ui.Bind(Config, section, key, defaultValue, description);
     
     protected void Watch<T>(ConfigEntry<T> entry, Action onChanged)
     {

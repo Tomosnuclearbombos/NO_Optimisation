@@ -47,6 +47,7 @@
         <Reference Include="UnityEngine.AudioModule" HintPath="$(Game_Path)/UnityEngine.AudioModule.dll" Private="False"/>
         <Reference Include="UnityEngine.ParticleSystemModule" HintPath="$(Game_Path)/UnityEngine.ParticleSystemModule.dll" Private="False"/>
         <Reference Include="UnityEngine.PhysicsModule" HintPath="$(Game_Path)/UnityEngine.PhysicsModule.dll" Private="False"/>
+        <Reference Include="UnityEngine.IMGUIModule" HintPath="$(Game_Path)/UnityEngine.IMGUIModule.dll" Private="False"/>
         <Reference Include="UnityEngine.UIModule" HintPath="$(Game_Path)/UnityEngine.UIModule.dll" Private="False"/>
         <Reference Include="UnityEngine.TextRenderingModule" HintPath="$(Game_Path)/UnityEngine.TextRenderingModule.dll" Private="False"/>
         <Reference Include="Assembly-CSharp" HintPath="$(Game_Path)/Assembly-CSharp.dll" Private="False" Publicize="True"/>

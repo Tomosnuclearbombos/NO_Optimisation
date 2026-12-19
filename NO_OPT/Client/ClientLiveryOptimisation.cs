@@ -8,10 +8,12 @@ using System.Threading;
 using System.Threading.Tasks;
 using AssetsTools.NET;
 using AssetsTools.NET.Extra;
+using BepInEx.Configuration;
 using Cysharp.Threading.Tasks;
 using HarmonyLib;
 using JetBrains.Annotations;
 using NO_OPT.Modules;
+using Steamworks;
 using UnityEngine;
 
 namespace NO_OPT.Client;
@@ -24,10 +26,52 @@ internal sealed class ClientLiveryOptimisation : OptimisationModule
     private static readonly ConcurrentDictionary<ulong, PreflightResult> Cache = new();
     private static readonly ConcurrentDictionary<ulong, Lazy<Task<PreflightResult>>> InFlight = new();
     private static bool _checked;
+    private static bool _scanned;
+    private static ConfigEntry<bool> _precheck = null!;
+    
+    protected override void Configure()
+    {
+        _precheck = Ui.Add(Config, Ui.Paint, "Check paint jobs early", "Check workshop paint jobs before anyone spawns", true,
+            "Looks through your subscribed workshop items in the background when a mission starts, so a spawn does not wait.");
+    }
+    
+    // Once a game, from the first mission: the answers go into the same list a spawn asks
+    internal static void CheckEarly()
+    {
+        if (_scanned || _precheck == null || !_precheck.Value || SceneSingleton<CameraStateManager>.i == null)
+            return;
+        _scanned = true;
+        var items = new List<(ulong Id, string Folder)>();
+        try
+        {
+            var ids = new PublishedFileId_t[SteamUGC.GetNumSubscribedItems()];
+            var count = SteamUGC.GetSubscribedItems(ids, (uint)ids.Length);
+            for (var i = 0; i < count; i++)
+                if (SteamUGC.GetItemInstallInfo(ids[i], out _, out var folder, 1024, out _) && Directory.Exists(folder))
+                    items.Add((ids[i].m_PublishedFileId, folder));
+        }
+        catch (Exception ex)
+        {
+            Plugin.Log($"Workshop items could not be listed: {ex.Message}");
+            return;
+        }
+        
+        Task.Run(() =>
+        {
+            foreach (var item in items)
+            {
+                if (Cache.ContainsKey(item.Id))
+                    continue;
+                var result = ScanWorkshopFolder(item.Folder);
+                if (result.Decision != PreflightDecision.Failed)
+                    Cache[item.Id] = result;
+                Thread.Sleep(50);
+            }
+        });
+    }
     
     protected override void OnDisable()
     {
-        Cache.Clear();
         InFlight.Clear();
     }
     

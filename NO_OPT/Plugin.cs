@@ -22,7 +22,7 @@ public class Plugin : BaseUnityPlugin
     private void Awake()
     {
         LogSource = Logger;
-        DebugLogs = Config.Bind("--- Debug ---", "Debug Logs", false);
+        DebugLogs = Ui.Bind(Config, "--- Debug ---", "Debug Logs", false, "Writes detail about each part to the log.");
         Logger.LogInfo($"{MyPluginInfo.PLUGIN_NAME} {MyPluginInfo.PLUGIN_VERSION} is loaded!");
     }
     
@@ -30,7 +30,7 @@ public class Plugin : BaseUnityPlugin
     {
         var isHeadlessServer = GameManager.IsHeadless;
         if (!isHeadlessServer)
-            _clientPatchesEnabled = Config.Bind("--- Client---", "0. Enable Client Patches", true,
+            _clientPatchesEnabled = Ui.Bind(Config, "--- Client---", "0. Enable Client Patches", true,
                 "Master switch that toggles all client only optimisations, doesn't otherwise do " + 
                 "anything on its own.");
         _moduleManager = new ModuleManager(this, isHeadlessServer);
@@ -41,6 +41,8 @@ public class Plugin : BaseUnityPlugin
         }
         
         _moduleManager.Initialise();
+        if (!isHeadlessServer)
+            Client.ClientDriver.Create(this, Config);
     }
     
     private void OnDestroy()
@@ -50,6 +52,10 @@ public class Plugin : BaseUnityPlugin
         _moduleManager?.Dispose();
         _moduleManager = null;
     }
+    
+    // The FPS test switches the whole mod off and on without touching the saved setting
+    internal void SetModForTest(bool on) =>
+        _moduleManager?.SetClientMasterEnabled(on && (_clientPatchesEnabled?.Value ?? true));
     
     private void ClientPatchesEnabledChanged(object sender, EventArgs e)
     {

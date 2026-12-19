@@ -22,10 +22,14 @@ internal sealed class ClientActivity : OptimisationModule
     private static ConfigEntry<float> _farDistance = null!;
     private static ConfigEntry<float> _strategicDistance = null!;
     
+    private static ConfigEntry<bool> _zoomAware = null!;
+    private static ConfigEntry<float> _planeDistance = null!;
+    private static ConfigEntry<float> _shipDistance = null!;
+    private static ConfigEntry<float> _groundDistance = null!;
+    
     private static float _reducedDistanceSq;
     private static float _farDistanceSq;
     private static float _strategicDistanceSq;
-    private static float _presentationWakeDistanceSq;
     
     protected override void Configure()
     {
@@ -35,6 +39,15 @@ internal sealed class ClientActivity : OptimisationModule
         Watch(_reducedDistance, RefreshSettings);
         Watch(_farDistance, RefreshSettings);
         Watch(_strategicDistance, RefreshSettings);
+        _zoomAware = Ui.Add(Config, Ui.Units, "Zoom aware", "Keep units when zoomed in", true,
+            "Zooming in pushes every distance in this mod further out, so what you look at stays drawn.");
+        _planeDistance = Ui.Add(Config, Ui.Units, "Plane distance", "Planes: stop drawing past (m, 0 = as above)", 0f,
+            "Its own distance for planes and helicopters.", new AcceptableValueRange<float>(0f, 60000f));
+        _shipDistance = Ui.Add(Config, Ui.Units, "Ship distance", "Ships: stop drawing past (m, 0 = as above)", 30000f,
+            "Its own distance for ships, which are seen from further away.", new AcceptableValueRange<float>(0f, 60000f));
+        _groundDistance = Ui.Add(Config, Ui.Units, "Ground distance", "Ground vehicles: stop drawing past (m, 0 = as above)",
+            0f, "Its own distance for ground vehicles.", new AcceptableValueRange<float>(0f, 60000f));
+        Watch(_zoomAware, RefreshSettings);
         RefreshSettings();
     }
     
@@ -43,11 +56,10 @@ internal sealed class ClientActivity : OptimisationModule
         var reduced = Mathf.Max(_reducedDistance.Value, 0f);
         var far = Mathf.Max(_farDistance.Value, reduced);
         var strategic = Mathf.Max(_strategicDistance.Value, far);
+        Adaptive.ZoomAware = _zoomAware.Value;
         _reducedDistanceSq = reduced * reduced;
         _farDistanceSq = far * far;
         _strategicDistanceSq = strategic * strategic;
-        var wake = Mathf.Max(strategic - PresentationWakeHysteresis, 0f);
-        _presentationWakeDistanceSq = wake * wake;
     }
     
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -60,6 +72,8 @@ internal sealed class ClientActivity : OptimisationModule
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static ClientActivityTier GetTierFromDistanceSq(float distanceSq)
     {
+        var scale = Adaptive.DistanceScale;
+        distanceSq /= scale * scale;
         if (distanceSq >= _strategicDistanceSq)
             return ClientActivityTier.Strategic;
         if (distanceSq >= _farDistanceSq)
@@ -79,8 +93,12 @@ internal sealed class ClientActivity : OptimisationModule
             return false;
         
         var delta = unit.transform.position - cameraState.transform.position;
-        var thresholdSq = currentlySleeping ? _presentationWakeDistanceSq : _strategicDistanceSq;
-        return delta.sqrMagnitude >= thresholdSq;
+        var own = unit is Aircraft ? _planeDistance.Value : unit is Ship ? _shipDistance.Value : _groundDistance.Value;
+        var limit = own > 0f ? own : Mathf.Sqrt(_strategicDistanceSq);
+        if (currentlySleeping)
+            limit = Mathf.Max(limit - PresentationWakeHysteresis, 0f);
+        limit *= Adaptive.DistanceScale;
+        return delta.sqrMagnitude >= limit * limit;
     }
     
     private static bool IsPresentationCandidate(Unit unit) => unit is Aircraft || unit is GroundVehicle || unit is Ship;
