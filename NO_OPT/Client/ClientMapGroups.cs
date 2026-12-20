@@ -41,9 +41,20 @@ internal sealed class ClientMapGroups : OptimisationModule
             if (icon != null && !icon.gameObject.activeSelf)
                 icon.gameObject.SetActive(true);
         Hidden.Clear();
-        foreach (var label in Labels.Values)
-            if (label != null)
-                label.enabled = false;
+        var gone = new List<UnitMapIcon>();
+        foreach (var pair in Labels)
+        {
+            if (pair.Key == null || pair.Value == null)
+            {
+                if (pair.Value != null)
+                    Object.Destroy(pair.Value.gameObject);
+                gone.Add(pair.Key!);
+                continue;
+            }
+            pair.Value.enabled = false;
+        }
+        foreach (var key in gone)
+            Labels.Remove(key);
     }
 
     private static void Group(DynamicMap map)
@@ -78,19 +89,21 @@ internal sealed class ClientMapGroups : OptimisationModule
         {
             if (cell.Count < 2)
                 continue;
-            var label = Label(cell.Icon);
+            var label = Label(map, cell.Icon);
             label.text = cell.Count.ToString();
             label.enabled = true;
             label.transform.position = cell.Icon.transform.position + new Vector3(size * 0.45f, -size * 0.35f, 0f);
         }
     }
 
-    private static TextMeshProUGUI Label(UnitMapIcon icon)
+    private static TextMeshProUGUI Label(DynamicMap map, UnitMapIcon icon)
     {
         if (Labels.TryGetValue(icon, out var label) && label != null)
             return label;
         var holder = new GameObject("pta-count", typeof(RectTransform));
-        holder.transform.SetParent(icon.transform, false);
+        // the map's own panel: the icon and the layer under it are scaled with the map's zoom, which made the count huge
+        holder.transform.SetParent(map.transform, false);
+        holder.transform.localScale = Vector3.one;
         label = holder.AddComponent<TextMeshProUGUI>();
         label.fontSize = 14f;
         label.alignment = TextAlignmentOptions.Center;
