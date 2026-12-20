@@ -2,7 +2,22 @@
 
 A fork of [NO Optimisation](https://github.com/Appulcake/NO_Optimisation) by Appulcake, brought up to Nuclear Option 0.35 (Unity 6), with [SoundLimit](https://github.com/Tomosnuclearbombos/nuclear-option-soundlimit) built in. MIT licence, same as the original.
 
+Version 2.0 adds its own parts on top: presets, an FPS test, Auto FPS and an in-game settings menu, plus lighter effects, target camera, wrecks and sound.
+
 Use one or the other: with NO Optimisation also installed, this one does not load.
+
+## New in 2.0
+- **In-game settings menu**: press F1 with [BepInEx ConfigurationManager](https://github.com/BepInEx/BepInEx.ConfigurationManager/releases/latest) installed. Settings are in numbered sections with sliders and buttons.
+- **Presets**: Looks first, Balanced and Potato. Balanced and Potato also set the game's own shadows and lights, Potato also clouds, grass, trees and smoothing; Looks first puts your graphics back.
+- **FPS test**: 60 seconds switching the mod on and off, then both results on screen and in `BepInEx/PTA_Optimisation_fps.txt`. An on-screen FPS readout too.
+- **Auto FPS**: set a target and, while frames are below it, distances and effects are pulled in step by step, then let out again.
+- **Target camera**: the target screen is redrawn 30 times a second instead of every frame, and sees 40 km instead of 60 (a target further away is still drawn).
+- **Effects**: less smoke, dust, mushroom cloud particles and blast and flare light in the distance, and a limit on scorch marks.
+- **Wrecks**: old wrecks far from you are not drawn. They stay solid and show again up close.
+- **Zoom-aware distances**: zooming in pushes every distance out, so what you look at stays drawn. Planes, ships and ground vehicles each have their own distance.
+- **Sound order**: when sounds are dropped, distant ones go first.
+- **Paint jobs**: your subscribed workshop liveries are checked in the background when a mission starts, so a spawn doesn't wait.
+- **Map grouping** (off by default): crowded ground and ship icons on the big map become one icon with a count.
 
 ## What it does in your game
 - **Sound limit**: 255 sounds at once instead of 64, and 1024 tracked instead of 512. If SoundLimit is installed on its own, this part leaves it to that.
@@ -13,6 +28,7 @@ Use one or the other: with NO Optimisation also installed, this one does not loa
 - **Turrets**: your game stops searching for targets for other units' turrets, which only the server needs.
 - **Missiles**: cruise missiles and shells do less work per tick.
 - **Flat HUD**: marker updates are spread out. The 3D HUD of 0.35 does not need it.
+- Everything in New in 2.0 above.
 
 ## On a dedicated server
 - The server skips sounds, smoke, sparks, decals and animations nobody sees.
@@ -26,11 +42,11 @@ Use one or the other: with NO Optimisation also installed, this one does not loa
 
 1. Install [BepInEx 5](https://github.com/BepInEx/BepInEx/releases) (x64, tested with 5.4.23.5) in your Nuclear Option folder and start the game once.
 2. Download `PTA_Optimisation.zip` from the [latest release](https://github.com/Tomosnuclearbombos/pta-optimisation-and-fixes-pack/releases/latest) and unzip it into `BepInEx/plugins/`.
-3. Remove NO Optimisation, and SoundLimit if you want the built in sound limit, then start the game. `BepInEx/LogOutput.log` shows `10 of 10 parts on, 26 game methods hooked`.
+3. Remove NO Optimisation, and SoundLimit if you want the built in sound limit, then start the game. `BepInEx/LogOutput.log` shows `14 of 15 parts on, 39 game methods hooked` (15 of 15 with map grouping on).
 
 On Linux with Proton, add `WINEDLLOVERRIDES="winhttp=n,b" %command%` to the game's Steam launch options so BepInEx loads.
 
-Settings are in `BepInEx/config/tomo.optimisation.cfg`, and every part can be switched off.
+For the F1 settings menu, also unzip [BepInEx ConfigurationManager](https://github.com/BepInEx/BepInEx.ConfigurationManager/releases/latest) (the BepInEx 5 zip) into the Nuclear Option folder. Without it the settings are in `BepInEx/config/tomo.optimisation.cfg`. Every part can be switched off.
 
 ## What changed from NO Optimisation
 - Dropped, because the game does it since 0.35: skipping scenery in target searches, switching off distant engine sounds, starting the laser clear of its own plane.
@@ -42,7 +58,7 @@ Settings are in `BepInEx/config/tomo.optimisation.cfg`, and every part can be sw
 Put the game's `Managed` DLLs plus `BepInEx.dll` and `0Harmony.dll` into a `libs` folder next to this file, then run `dotnet build NO_OPT/PTA_Optimisation.csproj -c Release`.
 
 ## A note on AI
-AI was used to port the mod to 0.35 and to write the docs here.
+AI was used to port the mod to 0.35, to write the 2.0 parts and to write the docs here.
 
 ## Credits
 NO Optimisation is by Appulcake ([licence](LICENSE)). AssetsTools.NET is by nesrak1 ([licence](THIRD-PARTY.txt)).
