@@ -10,7 +10,7 @@
         <BepInExPluginGuid>tomo.optimisation</BepInExPluginGuid>
         <BepInExPluginName>PTA Optimisation and Fixes Pack</BepInExPluginName>
         <Description>A fork of Appulcake's NO Optimisation for Nuclear Option 0.35, with SoundLimit built in.</Description>
-        <Version>2.0.0</Version>
+        <Version>2.0.1</Version>
         <Authors>Appulcake, TomosBombos</Authors>
         <RootNamespace>NO_OPT</RootNamespace>
         <RepositoryType>git</RepositoryType>
