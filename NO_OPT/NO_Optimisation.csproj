@@ -5,13 +5,11 @@
         <Game_Path>$(MSBuildThisFileDirectory)../libs</Game_Path>
 
         <TargetFramework>net48</TargetFramework>
-        <AssemblyName>PTA_Optimisation</AssemblyName>
-        <Product>PTA Optimisation and Fixes Pack</Product>
-        <BepInExPluginGuid>tomo.optimisation</BepInExPluginGuid>
-        <BepInExPluginName>PTA Optimisation and Fixes Pack</BepInExPluginName>
-        <Description>Performance mod for Nuclear Option 0.35, with SoundLimit built in.</Description>
-        <Version>2.5.0</Version>
-        <Authors>TomosBombos</Authors>
+        <AssemblyName>Apul.NO_Optimisation</AssemblyName>
+        <Product>Apul.NO_Optimisation</Product>
+        <Description>A mod to optimise Nuclear Option. Community update for game 0.35.</Description>
+        <Version>0.34.2.4</Version>
+        <Authors>Appulcake (0.35 community update: TomosBombos)</Authors>
         <RootNamespace>NO_OPT</RootNamespace>
         <RepositoryType>git</RepositoryType>
 
@@ -31,6 +29,7 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <PackageReference Include="AssetsTools.NET" Version="3.0.5" />
         <PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.3" PrivateAssets="all" ExcludeAssets="runtime"/>
         <PackageReference Include="BepInEx.Analyzers" Version="1.*" PrivateAssets="all"/>
         <PackageReference Include="BepInEx.PluginInfoProps" Version="2.*"/>
@@ -42,11 +41,9 @@
         <Reference Include="0Harmony" HintPath="$(Game_Path)/0Harmony.dll" Private="False"/>
         <Reference Include="UnityEngine" HintPath="$(Game_Path)/UnityEngine.dll" Private="False"/>
         <Reference Include="UnityEngine.CoreModule" HintPath="$(Game_Path)/UnityEngine.CoreModule.dll" Private="False"/>
-        <Reference Include="UnityEngine.AnimationModule" HintPath="$(Game_Path)/UnityEngine.AnimationModule.dll" Private="False"/>
         <Reference Include="UnityEngine.AudioModule" HintPath="$(Game_Path)/UnityEngine.AudioModule.dll" Private="False"/>
         <Reference Include="UnityEngine.ParticleSystemModule" HintPath="$(Game_Path)/UnityEngine.ParticleSystemModule.dll" Private="False"/>
         <Reference Include="UnityEngine.PhysicsModule" HintPath="$(Game_Path)/UnityEngine.PhysicsModule.dll" Private="False"/>
-        <Reference Include="UnityEngine.IMGUIModule" HintPath="$(Game_Path)/UnityEngine.IMGUIModule.dll" Private="False"/>
         <Reference Include="UnityEngine.UIModule" HintPath="$(Game_Path)/UnityEngine.UIModule.dll" Private="False"/>
         <Reference Include="UnityEngine.TextRenderingModule" HintPath="$(Game_Path)/UnityEngine.TextRenderingModule.dll" Private="False"/>
         <Reference Include="Assembly-CSharp" HintPath="$(Game_Path)/Assembly-CSharp.dll" Private="False" Publicize="True"/>

@@ -1,6 +1,6 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PTA_Optimisation", "NO_OPT\PTA_Optimisation.csproj", "{BD30BD77-C87F-441B-BA1C-6450B8400281}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NO_Optimisation", "NO_OPT\NO_Optimisation.csproj", "{BD30BD77-C87F-441B-BA1C-6450B8400281}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
