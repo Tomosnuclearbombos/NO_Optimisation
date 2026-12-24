@@ -8,10 +8,10 @@ namespace NO_OPT.Client;
 // SoundLimit (github.com/Tomosnuclearbombos/nuclear-option-soundlimit) built in.
 // The game ships with 64 sounds playing at once and 512 tracked (still so in 0.35), so in a busy fight every engine,
 // gun, missile, flare and explosion competes for the 64 and the quieter ones are dropped.
-[OptimisationModule(ModuleScope.Client, "--- Client - Sound ---", "0. Enable Sound Limit", true,
+[Part(Side.Client, "--- Client - Sound ---", "0. Enable Sound Limit", true,
     "Lets far more sounds play at once, so busy fights don't lose sounds. Needs a game restart to change.",
-    LiveToggle = false, RespectClientMaster = false)]
-internal sealed class ClientSoundLimit : OptimisationModule
+    Live = false, FollowsAll = false)]
+internal sealed class ClientSoundLimit : Part
 {
     private const string StandaloneGuid = "tomo.soundlimit";
     private static ConfigEntry<int> _atOnce = null!;

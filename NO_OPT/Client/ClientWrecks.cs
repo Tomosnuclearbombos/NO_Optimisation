@@ -7,9 +7,9 @@ using UnityEngine;
 namespace NO_OPT.Client;
 
 // Old wrecks that are far off are no longer drawn. Only their looks: they stay solid, and close up they show again.
-[OptimisationModule(ModuleScope.Client, "--- Client - Wrecks ---", "Hide Old Distant Wrecks", true,
+[Part(Side.Client, "--- Client - Wrecks ---", "Hide Old Distant Wrecks", true,
     "Stops drawing old wrecks far from you.")]
-internal sealed class ClientWrecks : OptimisationModule
+internal sealed class ClientWrecks : Part
 {
     private sealed class Wreck
     {

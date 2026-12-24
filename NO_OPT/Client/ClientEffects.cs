@@ -6,9 +6,9 @@ using UnityEngine;
 
 namespace NO_OPT.Client;
 
-[OptimisationModule(ModuleScope.Client, "--- Client - Effects ---", "Lighter Effects", true,
+[Part(Side.Client, "--- Client - Effects ---", "Lighter Effects", true,
     "Less smoke, dust and effect light in the distance.")]
-internal sealed class ClientEffects : OptimisationModule
+internal sealed class ClientEffects : Part
 {
     private static ConfigEntry<float> _smokeDistance = null!;
     private static ConfigEntry<float> _smokeAmount = null!;

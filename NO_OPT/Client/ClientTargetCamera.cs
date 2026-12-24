@@ -7,9 +7,9 @@ namespace NO_OPT.Client;
 
 // The target screen is a second camera that draws the world again every frame, out to 60 km. This draws it less often
 // and less far. The game still sees its camera as on: it is only off for the moment the frame is drawn.
-[OptimisationModule(ModuleScope.Client, "--- Client - Target Camera ---", "Lighter Target Camera", true,
+[Part(Side.Client, "--- Client - Target Camera ---", "Lighter Target Camera", true,
     "Draws the target screen less often and less far.")]
-internal sealed class ClientTargetCamera : OptimisationModule
+internal sealed class ClientTargetCamera : Part
 {
     private static ConfigEntry<int> _rate = null!;
     private static ConfigEntry<float> _range = null!;

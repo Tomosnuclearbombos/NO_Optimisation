@@ -9,9 +9,9 @@ namespace NO_OPT.Client;
 
 // On the big map, vehicles, buildings and ships of one side that sit on top of each other become one icon with a count.
 // Planes, missiles, your selected targets and your own aircraft are never grouped.
-[OptimisationModule(ModuleScope.Client, "--- Client - Map ---", "Group Crowded Map Icons", false,
+[Part(Side.Client, "--- Client - Map ---", "Group Crowded Map Icons", false,
     "Groups crowded ground and ship icons on the big map into one with a count.")]
-internal sealed class ClientMapGroups : OptimisationModule
+internal sealed class ClientMapGroups : Part
 {
     private static ConfigEntry<float> _cell = null!;
     private static readonly List<UnitMapIcon> Hidden = [];

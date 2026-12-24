@@ -7,15 +7,15 @@ namespace NO_OPT.Client;
 
 // When more sounds want to play than there is room for, Unity drops the ones with the lowest priority first. The game
 // gives a far engine the same priority as a near one; this lowers it with distance.
-[OptimisationModule(ModuleScope.Client, "--- Client - Sound ---", "Nearest Sounds First", true,
+[Part(Side.Client, "--- Client - Sound ---", "Nearest Sounds First", true,
     "When sounds are dropped, drop the distant ones first.")]
-internal sealed class ClientSoundPriority : OptimisationModule
+internal sealed class ClientSoundPriority : Part
 {
     private sealed class Sounds
     {
         internal AudioSource[] Sources = [];
         internal int[] Priority = [];
-        internal ClientActivityTier Tier;
+        internal int Band;
     }
 
     private static ConditionalWeakTable<Unit, Sounds> _known = new();
@@ -31,18 +31,18 @@ internal sealed class ClientSoundPriority : OptimisationModule
         if (units != null)
             foreach (var unit in units)
                 if (unit != null && _known.TryGetValue(unit, out var sounds))
-                    Set(sounds, ClientActivityTier.Full);
+                    Set(sounds, 0);
         _known = new();
     }
 
-    private static void Set(Sounds sounds, ClientActivityTier tier)
+    private static void Set(Sounds sounds, int band)
     {
-        if (sounds.Tier == tier)
+        if (sounds.Band == band)
             return;
         for (var i = 0; i < sounds.Sources.Length; i++)
             if (sounds.Sources[i] != null)
-                sounds.Sources[i].priority = Mathf.Min(255, sounds.Priority[i] + 32 * (int)tier);
-        sounds.Tier = tier;
+                sounds.Sources[i].priority = Mathf.Min(255, sounds.Priority[i] + 32 * band);
+        sounds.Band = band;
     }
 
     private static Sounds Create(Unit unit)
@@ -71,7 +71,7 @@ internal sealed class ClientSoundPriority : OptimisationModule
                 var unit = units[_index++];
                 if (unit == null || GameManager.IsLocalAircraft(unit))
                     continue;
-                Set(_known.GetValue(unit, Create), ClientActivity.GetTier(unit.transform.position, camera));
+                Set(_known.GetValue(unit, Create), DistantUnits.Band(unit.transform.position, camera));
             }
         }
     }

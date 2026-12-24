@@ -84,7 +84,6 @@ internal sealed class ClientDriver : MonoBehaviour
         _frame = (_frame + 1) % Kept;
         _filled = Mathf.Min(_filled + 1, Kept);
         Adaptive.UpdateZoom();
-        ClientLiveryOptimisation.CheckEarly();
         if (_phase >= 0)
             StepTest(delta);
         var now = Time.unscaledTime;
@@ -283,9 +282,7 @@ internal sealed class ClientDriver : MonoBehaviour
     // 0 looks first, 1 balanced, 2 potato
     private void Apply(int preset)
     {
-        Set("3. Strategic Fidelity Distance", new[] { 25000f, 15000f, 8000f }[preset]);
-        Set("2. Far Fidelity Distance", new[] { 12000f, 7500f, 4000f }[preset]);
-        Set("1. Reduced Fidelity Distance", new[] { 5000f, 2500f, 1500f }[preset]);
+        Set("Draw distance", new[] { 25000f, 15000f, 8000f }[preset]);
         Set("Ship distance", new[] { 45000f, 30000f, 15000f }[preset]);
         Set("Updates a second", new[] { 0, 30, 15 }[preset]);
         Set("Range km", new[] { 60f, 40f, 20f }[preset]);
