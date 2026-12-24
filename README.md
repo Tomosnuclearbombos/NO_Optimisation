@@ -2,7 +2,7 @@
 
 [NO Optimisation](https://github.com/Appulcake/NO_Optimisation) is **Appulcake's** mod. This repository is an unofficial community update that keeps it working on Nuclear Option 0.35 (Unity 6) until Appulcake updates their own. All credit for the mod goes to Appulcake; it stays under Appulcake's MIT licence ([LICENSE](LICENSE)).
 
-This is not the PTA Optimisation and Fixes Pack. That is a separate mod, written from scratch, at [Tomosnuclearbombos/pta-optimisation-and-fixes-pack](https://github.com/Tomosnuclearbombos/pta-optimisation-and-fixes-pack). Don't install both.
+This is not the PTA Optimisation and Fixes Pack. That is a separate mod, written from scratch, at [Tomosnuclearbombos/pta-optimisation-and-fixes-pack](https://github.com/Tomosnuclearbombos/pta-optimisation-and-fixes-pack). From its version 2.5 the two can be installed together.
 
 ## What the 0.35 update changed
 - Built against the game 0.35 files, and every hooked game method matched to 0.35.
